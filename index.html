@@ -2556,6 +2556,17 @@ function App() {
     });
     return o;
   }, [base, ejecsVisibles]);
+  const conSelEj = el => /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 12,
+      position: "relative",
+      zIndex: 20
+    }
+  }, /*#__PURE__*/React.createElement(EjecutivoFilter, {
+    ejecsVisibles: ejecsVisibles,
+    setEjecsVisibles: setEjecsVisibles,
+    secsDisp: Array.from(new Set([...SECCIONES, ...secOf(base)])).sort((a, x) => a.localeCompare(x))
+  })), el);
   useEffect(() => {
     (async () => {
       setTodos(await loadKey(KEY_TODOS, []));
@@ -2869,7 +2880,7 @@ function App() {
     claseInicial: claseFicha,
     etiquetaVolver: esPestanaFicha ? "✕ Cerrar pestaña" : "← Volver",
     onBack: esPestanaFicha ? cerrarPestana : volverDeFicha
-  }), pane("rfn", /*#__PURE__*/React.createElement(RentaFija, {
+  }), pane("rfn", conSelEj(/*#__PURE__*/React.createElement(RentaFija, {
     busquedaG: busquedaAlias,
     setBusquedaG: setBusquedaAlias,
     filtrosG: filtrosCol,
@@ -2881,7 +2892,7 @@ function App() {
     setTol: setRfnTol,
     navTarget: navTarget,
     onVerFicha: verFicha
-  })), pane("rfi", /*#__PURE__*/React.createElement(RentaFijaInt, {
+  }))), pane("rfi", conSelEj(/*#__PURE__*/React.createElement(RentaFijaInt, {
     busquedaG: busquedaAlias,
     setBusquedaG: setBusquedaAlias,
     filtrosG: filtrosCol,
@@ -2900,7 +2911,7 @@ function App() {
     setNeutralOv: setRfiNeutralOv,
     navTarget: navTarget,
     onVerFicha: verFicha
-  })), pane("rvn", /*#__PURE__*/React.createElement(RentaVariableNacional, {
+  }))), pane("rvn", conSelEj(/*#__PURE__*/React.createElement(RentaVariableNacional, {
     busquedaG: busquedaAlias,
     setBusquedaG: setBusquedaAlias,
     filtrosG: filtrosCol,
@@ -2909,7 +2920,7 @@ function App() {
     onVerFicha: verFicha,
     fondos: fondosRvn,
     onSetFondos: definirFondosRvn
-  })), pane("rvi", /*#__PURE__*/React.createElement(RentaVariableDetalle, {
+  }))), pane("rvi", conSelEj(/*#__PURE__*/React.createElement(RentaVariableDetalle, {
     busquedaG: busquedaAlias,
     setBusquedaG: setBusquedaAlias,
     filtrosG: filtrosCol,
@@ -2925,7 +2936,7 @@ function App() {
     setAcwi: setAcwiCfg,
     vista: "rvi",
     titulo: "Renta Variable Internacional"
-  })), pane("semaforo", /*#__PURE__*/React.createElement(Semaforo, {
+  }))), pane("semaforo", /*#__PURE__*/React.createElement(Semaforo, {
     base: baseVisible,
     hasLimits: !!limMap,
     navTarget: navTarget,
@@ -3400,14 +3411,14 @@ const RV_GROUPS = [{
     fmt: "text"
   }]
 }, {
-  name: "RVI",
+  name: "Renta Variable",
   group: null,
   cols: [{
     key: "rvNeutral",
     label: "% Neutro",
     fmt: "pct"
   }, {
-    key: "RVI",
+    key: "rvTotal",
     label: "% Actual",
     fmt: "pct",
     actual: true
@@ -3415,6 +3426,10 @@ const RV_GROUPS = [{
     key: "rvDifRvi",
     label: "DIF",
     fmt: "dif"
+  }, {
+    key: "RVI",
+    label: "RVI",
+    fmt: "pct"
   }]
 }, {
   name: "Alloc RV",
@@ -3423,6 +3438,7 @@ const RV_GROUPS = [{
     key: "rvnOfRv",
     label: "RVN",
     fmt: "pct",
+    highlightFn: v => v != null && v > 20 ? "#E6E6E6" : null,
     highlightZero: true
   }, {
     key: "rviOfRv",
@@ -3596,7 +3612,7 @@ function RentaVariableDetalle({
     _comentario: 220
   };
   // Columnas previas a la primera de región (para el colSpan espaciador del panel)
-  const COLS_ANTES_RVI = ["Alias", "_ejecutivo", "aumRv", "rvNeutral", "RVI", "rvDifRvi", "rvnOfRv", "rviOfRv"];
+  const COLS_ANTES_RVI = ["Alias", "_ejecutivo", "aumRv", "rvNeutral", "rvTotal", "rvDifRvi", "RVI", "rvnOfRv", "rviOfRv"];
   // BaseSection intercala un separador de 18px antes de cada grupo (salvo el primero);
   // el panel los replica para quedar exactamente sobre las columnas de región.
   const SEPARADORES_RVI = useMemo(() => Array.from({
@@ -3814,7 +3830,7 @@ function RentaVariableDetalle({
       const rvnOfRv = rvTot ? Math.round((r._rvnUsd || 0) / rvTot * 100) : null;
       const rviOfRv = rvTot ? Math.round((r._rviUsd || 0) / rvTot * 100) : null;
       // Dif entre el neutro de todo RV y lo que el cliente tiene efectivamente en RVI
-      const rvDifRvi = r.rvNeutral == null || r.RVI == null ? null : r.RVI - r.rvNeutral;
+      const rvDifRvi = r.rvNeutral == null || r.RVN == null || r.RVI == null ? null : r.RVN + r.RVI - r.rvNeutral;
       const mG = r._mRviG || 0;
       // en "Ajustado" el monto Global se reparte entre regiones con los pesos del ACWI
       const monto = {
@@ -3836,6 +3852,7 @@ function RentaVariableDetalle({
         rvnOfRv,
         rviOfRv,
         rvDifRvi,
+        rvTotal: r.RVN == null || r.RVI == null ? null : r.RVN + r.RVI,
         rviUS: rUS,
         rviEU: rEU,
         rviJP: rJP,
@@ -4051,7 +4068,7 @@ function RentaVariableNacional({
         minW: 108
       }]
     }, {
-      name: "RVN",
+      name: "Renta Variable",
       group: null,
       cols: [{
         key: "rvNeutral",
@@ -4059,7 +4076,7 @@ function RentaVariableNacional({
         title: "Neutro de todo Renta Variable",
         fmt: "pct"
       }, {
-        key: "RVN",
+        key: "rvTotal",
         label: "% Actual",
         fmt: "pct",
         actual: true
@@ -4067,6 +4084,14 @@ function RentaVariableNacional({
         key: "rvnDif",
         label: "DIF",
         fmt: "dif"
+      }, {
+        key: "RVN",
+        label: "RVN",
+        fmt: "pct"
+      }, {
+        key: "RVI",
+        label: "RVI",
+        fmt: "pct"
       }]
     }, {
       name: "Fondos Recomendados",
@@ -4170,7 +4195,8 @@ function RentaVariableNacional({
       ...r,
       _ejecutivo: sec,
       aumRvn: totClp,
-      rvnDif: r.rvNeutral == null || r.RVN == null ? null : r.RVN - r.rvNeutral
+      rvTotal: r.RVN == null || r.RVI == null ? null : r.RVN + r.RVI,
+      rvnDif: r.rvNeutral == null || r.RVN == null || r.RVI == null ? null : r.RVN + r.RVI - r.rvNeutral
     };
     if (!tot) {
       lista.forEach((_, i) => fila["f" + i] = null);
