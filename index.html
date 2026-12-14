@@ -4088,10 +4088,6 @@ function RentaVariableNacional({
         key: "RVN",
         label: "RVN",
         fmt: "pct"
-      }, {
-        key: "RVI",
-        label: "RVI",
-        fmt: "pct"
       }]
     }, {
       name: "Fondos Recomendados",
@@ -7420,21 +7416,25 @@ function RentaFijaInt({
       minW: 108
     }]
   }, {
-    name: "RFI",
+    name: "Renta Fija",
     group: null,
     cols: [{
       key: "rfiAlloc",
       label: "% Neutro",
       fmt: "pct"
     }, {
-      key: "rfiActual",
+      key: "rfActual",
       label: "% Actual",
       fmt: "pct",
       actual: true
     }, {
       key: "rfiDif",
-      label: "Dif",
+      label: "DIF",
       fmt: "dif"
+    }, {
+      key: "rfiActual",
+      label: "RFI",
+      fmt: "pct"
     }]
   }, {
     name: "Allocation RFI",
@@ -7488,7 +7488,7 @@ function RentaFijaInt({
           ...r,
           _ejecutivo: s,
           aumRfi: baseTot,
-          rfiDif: r.rfiAlloc === null || r.rfiActual === null ? null : r.rfiActual - r.rfiAlloc,
+          rfiDif: r.rfiAlloc === null || r.rfActual == null ? null : r.rfActual - r.rfiAlloc,
           ...pct
         });
       });
